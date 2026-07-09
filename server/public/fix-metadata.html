@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>netpccy — Fix Metadata</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1><a href="index.html">netpccy</a></h1>
+    <nav class="main-nav">
+      <a href="index.html">Home</a>
+      <a href="genres.html">Genres</a>
+      <a href="country.html">Country</a>
+      <a href="tv-series.html">TV Series</a>
+      <a href="top-imdb.html">Top IMDB</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2>Fix Metadata</h2>
+
+    <div style="margin-bottom:20px;">
+  <button id="sync-btn" style="background-color:#e50914; color:white; border:none; padding:12px 24px; border-radius:4px; font-size:14px; cursor:pointer;">
+    🔄 Sync Library (scan for new/removed files)
+  </button>
+  <span id="sync-status" style="margin-left:15px; color:#ccc; font-size:14px;"></span>
+</div>
+
+    <div class="fix-layout">
+      <!-- Left: pick which movie/show to fix -->
+      <div class="fix-column">
+        <h3>Select an item</h3>
+        <input type="text" id="library-filter" placeholder="Filter your library...">
+        <div id="library-list" class="library-list"></div>
+      </div>
+
+      <!-- Right: search TMDB and pick correct match -->
+      <div class="fix-column">
+        <h3 id="selected-item-label">Search for the correct match</h3>
+        <input type="text" id="tmdb-search-input" placeholder="Search TMDB..." disabled>
+        <div id="tmdb-results" class="library-list"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="fix-metadata.js"></script>
+</body>
+</html>

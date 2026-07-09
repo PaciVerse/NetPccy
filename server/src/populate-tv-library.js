@@ -5,8 +5,8 @@ const { fetchShowMetadata } = require('./services/tvMetadata');
 const MOVIES_PATH = 'D:\\';
 
 const insertShow = db.prepare(`
-  INSERT INTO shows (name, tmdb_id, overview, first_air_year, poster_url, backdrop_url, rating)
-  VALUES (@name, @tmdb_id, @overview, @first_air_year, @poster_url, @backdrop_url, @rating)
+  INSERT INTO shows (name, tmdb_id, overview, first_air_year, poster_url, backdrop_url, rating, genres, country)
+  VALUES (@name, @tmdb_id, @overview, @first_air_year, @poster_url, @backdrop_url, @rating, @genres, @country)
 `);
 
 const findShowByTmdbId = db.prepare(`SELECT * FROM shows WHERE tmdb_id = ?`);
@@ -61,14 +61,16 @@ async function main() {
 
     if (!show) {
       const result = insertShow.run({
-        name: metadata ? metadata.name : ep.showName,
-        tmdb_id: metadata ? metadata.tmdbId : null,
-        overview: metadata ? metadata.overview : null,
-        first_air_year: metadata ? metadata.firstAirYear : null,
-        poster_url: metadata ? metadata.posterUrl : null,
-        backdrop_url: metadata ? metadata.backdropUrl : null,
-        rating: metadata ? metadata.rating : null,
-      });
+  name: metadata ? metadata.name : ep.showName,
+  tmdb_id: metadata ? metadata.tmdbId : null,
+  overview: metadata ? metadata.overview : null,
+  first_air_year: metadata ? metadata.firstAirYear : null,
+  poster_url: metadata ? metadata.posterUrl : null,
+  backdrop_url: metadata ? metadata.backdropUrl : null,
+  rating: metadata ? metadata.rating : null,
+  genres: metadata ? metadata.genres : null,
+  country: metadata ? metadata.country : null,
+});
 
       show = { id: result.lastInsertRowid, name: metadata ? metadata.name : ep.showName };
       showsAdded++;

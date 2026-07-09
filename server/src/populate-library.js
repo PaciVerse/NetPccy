@@ -7,10 +7,10 @@ const MOVIES_PATH = 'D:\\';
 const insertMovie = db.prepare(`
   INSERT INTO movies (
     filename, filepath, extension, guessed_title, guessed_year,
-    tmdb_id, title, year, overview, poster_url, backdrop_url, rating
+    tmdb_id, title, year, overview, poster_url, backdrop_url, rating, genres, country
   ) VALUES (
     @filename, @filepath, @extension, @guessed_title, @guessed_year,
-    @tmdb_id, @title, @year, @overview, @poster_url, @backdrop_url, @rating
+    @tmdb_id, @title, @year, @overview, @poster_url, @backdrop_url, @rating, @genres, @country
   )
 `);
 
@@ -37,19 +37,21 @@ async function main() {
     const metadata = await fetchMetadata(movie.title, movie.year);
 
     insertMovie.run({
-      filename: movie.filename,
-      filepath: movie.filepath,
-      extension: movie.extension,
-      guessed_title: movie.title,
-      guessed_year: movie.year,
-      tmdb_id: metadata ? metadata.tmdbId : null,
-      title: metadata ? metadata.title : movie.title,
-      year: metadata ? metadata.year : movie.year,
-      overview: metadata ? metadata.overview : null,
-      poster_url: metadata ? metadata.posterUrl : null,
-      backdrop_url: metadata ? metadata.backdropUrl : null,
-      rating: metadata ? metadata.rating : null,
-    });
+  filename: movie.filename,
+  filepath: movie.filepath,
+  extension: movie.extension,
+  guessed_title: movie.title,
+  guessed_year: movie.year,
+  tmdb_id: metadata ? metadata.tmdbId : null,
+  title: metadata ? metadata.title : movie.title,
+  year: metadata ? metadata.year : movie.year,
+  overview: metadata ? metadata.overview : null,
+  poster_url: metadata ? metadata.posterUrl : null,
+  backdrop_url: metadata ? metadata.backdropUrl : null,
+  rating: metadata ? metadata.rating : null,
+  genres: metadata ? metadata.genres : null,
+  country: metadata ? metadata.country : null,
+});
 
     if (metadata) {
       console.log(`✅ Added: ${movie.filename} -> "${metadata.title}"`);

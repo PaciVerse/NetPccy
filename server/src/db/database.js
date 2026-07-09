@@ -55,4 +55,29 @@ db.exec(`
   )
 `);
 
+// Add genres column to movies table if it doesn't already exist
+const movieColumns = db.prepare(`PRAGMA table_info(movies)`).all();
+const hasMovieGenres = movieColumns.some((col) => col.name === 'genres');
+if (!hasMovieGenres) {
+  db.exec(`ALTER TABLE movies ADD COLUMN genres TEXT`);
+}
+
+// Add genres column to shows table if it doesn't already exist
+const showColumns = db.prepare(`PRAGMA table_info(shows)`).all();
+const hasShowGenres = showColumns.some((col) => col.name === 'genres');
+if (!hasShowGenres) {
+  db.exec(`ALTER TABLE shows ADD COLUMN genres TEXT`);
+}
+
+// Add country column to movies table if it doesn't already exist
+const hasMovieCountry = movieColumns.some((col) => col.name === 'country');
+if (!hasMovieCountry) {
+  db.exec(`ALTER TABLE movies ADD COLUMN country TEXT`);
+}
+
+// Add country column to shows table if it doesn't already exist
+const hasShowCountry = showColumns.some((col) => col.name === 'country');
+if (!hasShowCountry) {
+  db.exec(`ALTER TABLE shows ADD COLUMN country TEXT`);
+}
 module.exports = db;
