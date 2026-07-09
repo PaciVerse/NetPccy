@@ -10,6 +10,7 @@ const streamEpisodeRoutes = require('./routes/streamEpisode');
 const tmdbSearchRoutes = require('./routes/tmdbSearch');
 const syncRoutes = require('./routes/sync');
 const trailerRoutes = require('./routes/trailer');
+const subtitleRoutes = require('./routes/subtitles');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -31,6 +32,7 @@ app.use('/api/stream-episode', streamEpisodeRoutes);
 app.use('/api/tmdb-search', tmdbSearchRoutes);
 app.use('/api/sync', syncRoutes);
 app.use('/api/trailer', trailerRoutes);
+app.use('/api/subtitles', subtitleRoutes);
 
 app.listen(PORT, () => {
   console.log(`netpccy server running on http://localhost:${PORT}`);
