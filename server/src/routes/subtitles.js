@@ -2,68 +2,67 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const db = require('../db/database');
+const { searchSubtitle } = require('../services/openSubtitles');
 
 const router = express.Router();
 
-// Converts SRT format to WebVTT format (what browsers require)
 function srtToVtt(srtContent) {
   let vtt = 'WEBVTT\n\n';
 
   vtt += srtContent
-    .replace(/\r+/g, '') // remove carriage returns
-    .replace(/^\d+\s*$/gm, '') // remove the numeric sequence lines SRT uses
-    .replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2'); // SRT uses commas for milliseconds, VTT uses periods
+    .replace(/\r+/g, '')
+    .replace(/^\d+\s*$/gm, '')
+    .replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2');
 
   return vtt;
 }
 
-function findSubtitleFile(videoFilepath) {
+function findLocalSubtitleFile(videoFilepath) {
   const dir = path.dirname(videoFilepath);
   const baseName = path.basename(videoFilepath, path.extname(videoFilepath));
-
   const srtPath = path.join(dir, `${baseName}.srt`);
 
-  if (fs.existsSync(srtPath)) {
-    return srtPath;
-  }
-
-  return null;
+  return fs.existsSync(srtPath) ? srtPath : null;
 }
 
-function serveSubtitle(filepath, res) {
-  const srtPath = findSubtitleFile(filepath);
+async function serveSubtitle(item, type, res) {
+  // 1. Try a local .srt file first
+  const localPath = findLocalSubtitleFile(item.filepath);
 
-  if (!srtPath) {
-    return res.status(404).json({ error: 'No subtitle file found' });
+  if (localPath) {
+    const srtContent = fs.readFileSync(localPath, 'utf-8');
+    res.setHeader('Content-Type', 'text/vtt');
+    return res.send(srtToVtt(srtContent));
   }
 
-  const srtContent = fs.readFileSync(srtPath, 'utf-8');
-  const vttContent = srtToVtt(srtContent);
+  // 2. Fall back to OpenSubtitles using the item's TMDB id
+  const tmdbId = item.tmdb_id;
+  const srtContent = await searchSubtitle(tmdbId, type);
 
-  res.setHeader('Content-Type', 'text/vtt');
-  res.send(vttContent);
+  if (srtContent) {
+    res.setHeader('Content-Type', 'text/vtt');
+    return res.send(srtToVtt(srtContent));
+  }
+
+  // 3. Nothing found anywhere
+  return res.status(404).json({ error: 'No subtitle found' });
 }
 
-// Subtitle for a movie
-router.get('/movie/:id', (req, res) => {
+router.get('/movie/:id', async (req, res) => {
   const movie = db.prepare('SELECT * FROM movies WHERE id = ?').get(req.params.id);
+  if (!movie) return res.status(404).json({ error: 'Movie not found' });
 
-  if (!movie) {
-    return res.status(404).json({ error: 'Movie not found' });
-  }
-
-  serveSubtitle(movie.filepath, res);
+  await serveSubtitle(movie, 'movie', res);
 });
 
-// Subtitle for an episode
-router.get('/episode/:id', (req, res) => {
+router.get('/episode/:id', async (req, res) => {
   const episode = db.prepare('SELECT * FROM episodes WHERE id = ?').get(req.params.id);
+  if (!episode) return res.status(404).json({ error: 'Episode not found' });
 
-  if (!episode) {
-    return res.status(404).json({ error: 'Episode not found' });
-  }
+  const show = db.prepare('SELECT * FROM shows WHERE id = ?').get(episode.show_id);
+  const itemWithTmdbId = { ...episode, tmdb_id: show ? show.tmdb_id : null };
 
-  serveSubtitle(episode.filepath, res);
+  await serveSubtitle(itemWithTmdbId, 'show', res);
 });
 
 module.exports = router;
